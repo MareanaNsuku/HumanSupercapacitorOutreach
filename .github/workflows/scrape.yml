@@ -2,6 +2,8 @@ name: 1 - Scrape emails
 on:
   schedule:
     - cron: '13 5 * * *'
+    - cron: '13 11 * * *'
+    - cron: '13 17 * * *'
   workflow_dispatch:
     inputs:
       limit:

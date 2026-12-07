@@ -24,6 +24,7 @@ EXCLUDED = [
     'property24', 'privateproperty', 'autotrader', 'cars.co.za', 'takealot', 'makro.co.za',
     'news24', 'iol.co.za', 'timeslive', 'dailymaverick', 'mybroadband',
 ]
+CITIES = ['', ' Johannesburg', ' Cape Town', ' Durban', ' Pretoria', ' Gqeberha', ' Bloemfontein', ' Polokwane', ' Nelspruit', ' East London']
 BAD_ENDINGS = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.css', '.js')
 BAD_WORDS = ('example', 'sentry', 'wixpress', 'domain.com', 'yourname', 'email.com', 'name@')
 
@@ -45,7 +46,7 @@ def add_to_queue(email, company, website):
     c.execute("INSERT OR IGNORE INTO queue (email, company, website, found, status) VALUES (?, ?, ?, datetime('now'), 'pending')", (email, company, website))
     c.commit(); c.close()
 
-def search(query):
+def _search_once(query):
     from ddgs import DDGS
     for backend in ('auto', 'yahoo'):
         try:
@@ -55,6 +56,16 @@ def search(query):
                 return links
         except Exception as e:
             print(f'      {backend} failed: {str(e)[:50]}')
+    return []
+
+def search(query):
+    for attempt in range(2):
+        links = _search_once(query)
+        if links:
+            return links
+        if attempt == 0:
+            print('      retrying in 10s...')
+            time.sleep(10)
     return []
 
 def ok_domain(d):
@@ -67,7 +78,7 @@ def ok_domain(d):
 def find_companies():
     random.shuffle(QUERIES)
     found, seen = [], set()
-    for q in QUERIES:
+    for q in [x + random.choice(CITIES) for x in QUERIES]:
         print(f'🔎 {q}')
         links = search(q)
         new = 0
@@ -82,7 +93,7 @@ def find_companies():
         print(f'      {len(links)} results, {new} new SA companies')
         if len(found) >= LIMIT:
             break
-        time.sleep(random.uniform(2, 4))
+        time.sleep(random.uniform(4, 8))
     return found
 
 def clean(addr):
