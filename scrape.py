@@ -23,6 +23,8 @@ EXCLUDED = [
     'brabys', 'infobel', 'southafricaonline', 'findit.co.za', 'sabusiness', 'localbusiness',
     'property24', 'privateproperty', 'autotrader', 'cars.co.za', 'takealot', 'makro.co.za',
     'news24', 'iol.co.za', 'timeslive', 'dailymaverick', 'mybroadband',
+    'firmania', 'snupit', 'businesslist', 'zaubee', 'yep.co.za', 'ananzi', 'saprofile',
+    'bizdirectory', 'directory', 'listings', 'kompass', 'africabizinfo', 'connectingthedots',
 ]
 CITIES = ['', ' Johannesburg', ' Cape Town', ' Durban', ' Pretoria', ' Gqeberha', ' Bloemfontein', ' Polokwane', ' Nelspruit', ' East London']
 BAD_ENDINGS = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.css', '.js')
