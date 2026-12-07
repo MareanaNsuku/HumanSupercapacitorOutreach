@@ -209,6 +209,21 @@ LinkedIn: <a href="https://www.linkedin.com/in/nsukumareana/">https://www.linked
     except Exception as e:
         return False, str(e)
 
+def real_url(href):
+    """Bing wraps results as bing.com/ck/a?...&u=a1<base64>. Turn that back into the real site link."""
+    try:
+        p = urllib.parse.urlparse(href)
+        if 'bing.com' in p.netloc and p.path.startswith('/ck/'):
+            u = urllib.parse.parse_qs(p.query).get('u', [''])[0]
+            if u.startswith('a1'):
+                import base64
+                b = u[2:]
+                b += '=' * (-len(b) % 4)
+                return base64.urlsafe_b64decode(b).decode('utf-8', 'ignore')
+    except Exception:
+        pass
+    return href
+
 # ========== DUCKDUCKGO HTML LIVE SEARCH ==========
 def search_duckduckgo(query, max_results=40):
     """Multi-engine search with swiftshadow proxy rotation."""
@@ -240,7 +255,7 @@ def search_duckduckgo(query, max_results=40):
             for a in soup.select('li.b_algo h2 a'):
                 href = a.get('href', '')
                 if href.startswith('http'):
-                    links.append(href)
+                    links.append(real_url(href))
         if links:
             print('      Bing found ' + str(len(links)) + ' results')
             return links[:max_results]
@@ -256,7 +271,7 @@ def search_duckduckgo(query, max_results=40):
             for a in soup.select('li.b_algo h2 a'):
                 href = a.get('href', '')
                 if href.startswith('http'):
-                    links.append(href)
+                    links.append(real_url(href))
         if links:
             print('      Bing (direct) found ' + str(len(links)) + ' results')
             return links[:max_results]
@@ -272,7 +287,7 @@ def search_duckduckgo(query, max_results=40):
             for a in soup.select('a.result-link, a.w-gl__result-title, a.result-title'):
                 href = a.get('href', '')
                 if href.startswith('http'):
-                    links.append(href)
+                    links.append(real_url(href))
         if links:
             print('      Startpage found ' + str(len(links)) + ' results')
     except Exception as e:
@@ -295,7 +310,8 @@ def search_companies(queries, total_wanted=50):
         'brabys.co.za','zafroms.co.za','infobel.co.za','southafricaonline.co.za',
         'findit.co.za','sabusiness.co.za','localbusiness.co.za','southafrica.com',
         'travelground.com','sa-venues.com','roomsforafrica.com','property24.com',
-        'privateproperty.co.za','autotrader.co.za','cars.co.za'
+        'privateproperty.co.za','autotrader.co.za','cars.co.za',
+        'bing.com','microsoft.com'
     ]
     for q in queries:
         print(f'🔎 Searching: {q}')
