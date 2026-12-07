@@ -65,4 +65,4 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .github/last-run.txt
           git commit -m "chore: keepalive" || echo "nothing to commit"
-          git push
+          git push https://x-access-token:${{ secrets.GH_TOKEN }}@github.com/${{ github.repository }}.git HEAD:main
